@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import replace
+import json
 import math
 from pathlib import Path
 import sys
 
+import yaml
+
 from nlb2.config import ExperimentConfig, load_experiment_config
-from nlb2.data import available_datasets, build_dataset_config
+from nlb2.data import available_datasets, build_dataset_config, download
+from nlb2.data.recipe import plan
 from nlb2.datasets.nlb import NLB_BIN_SIZES_MS, NLB_DATASETS, prepare_nlb_data
 from nlb2.experiment import Experiment
 from nlb2.mint_nlb import run_mint_nlb
@@ -53,6 +57,15 @@ def build_parser() -> argparse.ArgumentParser:
         description="Run and inspect NLB2 latent dynamics experiments.",
     )
     subparsers = parser.add_subparsers(dest="command")
+
+    data = subparsers.add_parser("data", help="manage public recordings")
+    commands = data.add_subparsers(dest="action", required=True)
+    fetch = commands.add_parser("download", help="download recordings selected in a YAML file")
+    fetch.add_argument("-c", "--config", type=Path, help="download YAML (default: one session per dataset)")
+    fetch.add_argument("--dry-run", action="store_true", help="print sessions, subjects and bytes offline")
+    fetch.add_argument("--cache", type=Path, help="override NLB2_DATA_CACHE")
+    fetch.add_argument("--repair", action="store_true", help="replace corrupted files after verification")
+    fetch.set_defaults(handler=download_command)
 
     run_parser = subparsers.add_parser(
         "run",
@@ -159,6 +172,22 @@ def build_parser() -> argparse.ArgumentParser:
     score_nlb_parser.set_defaults(handler=score_nlb_command)
 
     return parser
+
+
+def download_command(args: argparse.Namespace) -> int:
+    try:
+        files, summary = plan(args.config)
+        print(json.dumps(summary, indent=2), flush=True)
+        if not args.dry_run:
+            for path in download(files, cache=args.cache, repair=args.repair):
+                print(path)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"nlb2 data download: {exc}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        print("Interrupted. Rerun to resume.", file=sys.stderr)
+        return 130
+    return 0
 
 
 def run_command(args: argparse.Namespace) -> int:

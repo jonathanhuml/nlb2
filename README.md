@@ -113,6 +113,17 @@ them automatically. MINT on prepared NLB, Allen VCN and synthetic data uses
 It runs trials through Ray Tune and exports `best_config.yaml`, which can be
 run through the ordinary `Experiment` API or `nlb2 run` command.
 
+## Download public recordings
+
+Preview one session from each dataset (about 5.6 GB), then download them.
+
+```bash
+nlb2 data download --dry-run
+nlb2 data download
+```
+
+Set `NLB2_DATA_CACHE` to override `~/.cache/nlb2`. Rerun to resume or add `--repair` to replace corrupted files. See [recording selection](configs/download/README.md).
+
 ## Learn more
 
 - [Lorenz tutorial](tutorials/lorenz.ipynb): configure an experiment, train a model,

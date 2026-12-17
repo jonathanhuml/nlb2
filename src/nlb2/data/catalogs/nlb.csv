@@ -1,0 +1,15 @@
+session_id,subject_id,recorded_on,protocol,source_group,directory,bucket,key,size,etag,path,part_size
+area2_bump,Han,2017-12-07,,,NLB,dandiarchive,blobs/33e/8dc/33e8dc48-3e3a-480a-a411-a0dc6730827f,492576,c2e94cbb465d59824ee83414bd86fe55-1,000127/sub-Han/sub-Han_desc-test_ecephys.nwb,67108864
+area2_bump,Han,2017-12-07,,,NLB,dandiarchive,blobs/a28/c9d/a28c9d7d-1b7c-4e6d-a9d3-bfa6fbb47405,1822876234,513dc98aa910a06e30c2fc44bd6790ef-28,000127/sub-Han/sub-Han_desc-train_behavior+ecephys.nwb,67108864
+dmfc_rsg,Haydn,2016-12-11,,,NLB,dandiarchive,blobs/eaf/1fa/eaf1fa97-ce58-477d-b79d-82425cea818f,1553584,294881d73c3c553f4299da8db046f0f5-1,000130/sub-Haydn/sub-Haydn_desc-test_ecephys.nwb,67108864
+dmfc_rsg,Haydn,2016-12-11,,,NLB,dandiarchive,blobs/73a/6f6/73a6f648-8e97-4c90-b323-a15844e4e3d4,14119912,0786f7b2ef5f55ad44aa7871b2c035a6-1,000130/sub-Haydn/sub-Haydn_desc-train_ecephys.nwb,67108864
+mc_maze,Jenkins,2009-09-25,,,NLB,dandiarchive,blobs/faf/1f3/faf1f307-a06d-464c-8700-a659ab94ce2a,3392688,8c639c949ba92ef8531cc82654f2fabe-1,000128/sub-Jenkins/sub-Jenkins_ses-full_desc-test_ecephys.nwb,67108864
+mc_maze,Jenkins,2009-09-25,,,NLB,dandiarchive,blobs/df3/e3f/df3e3f73-50ab-42b4-8827-82664ddd474a,690612247,8b72e82afb5beddbaa9cd508ff69f48e-11,000128/sub-Jenkins/sub-Jenkins_ses-full_desc-train_behavior+ecephys.nwb,67108864
+mc_maze_large,Jenkins,2009-10-06,,,NLB,dandiarchive,blobs/d78/a05/d78a051b-669f-4b7c-bcb6-769f106afb1c,802352,01187871dc4be80d4595ea0e9d569316-1,000138/sub-Jenkins/sub-Jenkins_ses-large_desc-test_ecephys.nwb,67108864
+mc_maze_large,Jenkins,2009-10-06,,,NLB,dandiarchive,blobs/c75/492/c7549202-993a-42a0-b8b3-27635e053d60,148590536,c25a59387c604f9780b653d0a86d941b-3,000138/sub-Jenkins/sub-Jenkins_ses-large_desc-train_behavior+ecephys.nwb,67108864
+mc_maze_medium,Jenkins,2009-09-29,,,NLB,dandiarchive,blobs/241/5bb/2415bb59-71db-47ab-9168-f85add83e9d9,695928,5d5790e2516130f53fd1a1bd5c63f53c-1,000139/sub-Jenkins/sub-Jenkins_ses-medium_desc-test_ecephys.nwb,67108864
+mc_maze_medium,Jenkins,2009-09-29,,,NLB,dandiarchive,blobs/8d0/80d/8d080d41-978f-4e60-b929-84fd12165e5f,76604764,9e9c78171f05e17231f6995000b45614-2,000139/sub-Jenkins/sub-Jenkins_ses-medium_desc-train_behavior+ecephys.nwb,67108864
+mc_maze_small,Jenkins,2009-09-28,,,NLB,dandiarchive,blobs/118/a0f/118a0fea-39e2-4e85-b01d-a72df466f266,689312,5a38a16b91d0fd1e71fd41dc03fbe372-1,000140/sub-Jenkins/sub-Jenkins_ses-small_desc-test_ecephys.nwb,67108864
+mc_maze_small,Jenkins,2009-09-28,,,NLB,dandiarchive,blobs/7f4/e60/7f4e60f3-2184-4e68-ace1-504a2e564939,29207528,142f6daa30d6c20d7e8e1976b65d45a8-1,000140/sub-Jenkins/sub-Jenkins_ses-small_desc-train_behavior+ecephys.nwb,67108864
+mc_rtt,Indy,2017-02-02,,,NLB,dandiarchive,blobs/c06/d72/c06d723a-0552-4ee1-9a63-d58fa822d93d,1201344,e3bb6b8a98c5eaa45c6b03ae211545e9-1,000129/sub-Indy/sub-Indy_desc-test_ecephys.nwb,67108864
+mc_rtt,Indy,2017-02-02,,,NLB,dandiarchive,blobs/d4c/e0b/d4ce0ba6-a2fa-49d2-a724-bc79e3aebe0f,49764168,e0cd01a0e1271a78f19f4e839d911e3b-1,000129/sub-Indy/sub-Indy_desc-train_behavior+ecephys.nwb,67108864
