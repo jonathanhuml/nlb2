@@ -12,7 +12,7 @@ import sys
 import yaml
 
 from nlb2.config import ExperimentConfig, load_experiment_config
-from nlb2.data import available_datasets, build_dataset_config, download
+from nlb2.data import available_datasets, build_dataset_config, download, verify
 from nlb2.data.recipe import plan
 from nlb2.datasets.nlb import NLB_BIN_SIZES_MS, NLB_DATASETS, prepare_nlb_data
 from nlb2.experiment import Experiment
@@ -64,8 +64,12 @@ def build_parser() -> argparse.ArgumentParser:
     fetch.add_argument("-c", "--config", type=Path, help="download YAML (default: one session per dataset)")
     fetch.add_argument("--dry-run", action="store_true", help="print sessions, subjects and bytes offline")
     fetch.add_argument("--cache", type=Path, help="override NLB2_DATA_CACHE")
-    fetch.add_argument("--repair", action="store_true", help="replace corrupted files after verification")
+    fetch.add_argument("--repair", action="store_true", help="re-hash cached files and replace corrupted ones")
     fetch.set_defaults(handler=download_command)
+    check = commands.add_parser("verify", help="re-hash downloaded recordings selected in a YAML file")
+    check.add_argument("-c", "--config", type=Path, help="download YAML (default: one session per dataset)")
+    check.add_argument("--cache", type=Path, help="override NLB2_DATA_CACHE")
+    check.set_defaults(handler=verify_command)
 
     run_parser = subparsers.add_parser(
         "run",
@@ -187,6 +191,18 @@ def download_command(args: argparse.Namespace) -> int:
     except KeyboardInterrupt:
         print("Interrupted. Rerun to resume.", file=sys.stderr)
         return 130
+    return 0
+
+
+def verify_command(args: argparse.Namespace) -> int:
+    try:
+        files, _ = plan(args.config)
+        checked = verify(files, cache=args.cache)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"nlb2 data verify: {exc}", file=sys.stderr)
+        return 2
+    total = sum(item["bytes"] for item in checked.values())
+    print(f"Verified {len(checked)} files ({total / 1e9:.2f} GB)")
     return 0
 
 

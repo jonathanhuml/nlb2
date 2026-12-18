@@ -102,45 +102,46 @@ def _paths(files, cache):
 
 
 def _check(path, file):
+    """Recompute the S3 ETag in one sequential pass."""
     if not path.is_file() or path.stat().st_size != file.size:
         raise IntegrityError(f"Missing file or wrong size: {path}")
-    md5, sha, parts = hashlib.md5(), hashlib.sha256(), hashlib.md5()
+    multipart = "-" in file.etag
+    digest = hashlib.md5()
     count = 0
     with path.open("rb") as stream:
         while block := stream.read(file.part_size):
-            md5.update(block)
-            sha.update(block)
-            parts.update(hashlib.md5(block).digest())
+            digest.update(hashlib.md5(block).digest() if multipart else block)
             count += 1
-    tag = f"{parts.hexdigest()}-{count}" if "-" in file.etag else md5.hexdigest()
+    tag = f"{digest.hexdigest()}-{count}" if multipart else digest.hexdigest()
     if tag != file.etag:
         raise IntegrityError(f"Checksum mismatch: {path}")
-    return {
-        "bytes": file.size,
-        "etag": tag,
-        "md5": md5.hexdigest(),
-        "sha256": sha.hexdigest(),
+    return {"bytes": file.size, "etag": tag}
+
+
+def _unchanged(path, file, receipt):
+    """True if size and mtime match the receipt written after the last full check."""
+    try:
+        saved = json.loads(receipt.read_bytes())
+        stat = path.stat()
+    except (OSError, ValueError):
+        return False
+    return stat.st_size == file.size and saved == {
+        "bytes": file.size, "etag": file.etag, "mtime_ns": stat.st_mtime_ns
     }
-
-
-def _verify(path, file, receipt):
-    hashes = _check(path, file)
-    if receipt.exists():
-        try:
-            saved = json.loads(receipt.read_bytes())
-        except ValueError as exc:
-            raise IntegrityError(f"Unreadable receipt: {receipt}") from exc
-        if saved != hashes:
-            raise IntegrityError(f"Checksum receipt differs: {receipt}")
-    return hashes
 
 
 def verify(files: Iterable[S3File], *, cache=None) -> dict:
-    """Verify cached files offline and return checksums keyed by path."""
-    return {
-        path: _verify(path, file, meta.receipt)
-        for path, (file, meta) in _paths(files, cache).items()
-    }
+    """Re-hash every cached file offline. Raise listing all missing or corrupt files."""
+    checked, failed = {}, []
+    for path, (file, _) in _paths(files, cache).items():
+        try:
+            checked[path] = _check(path, file)
+        except IntegrityError as exc:
+            failed.append(str(exc))
+    if failed:
+        total = len(checked) + len(failed)
+        raise IntegrityError(f"{len(failed)} of {total} files failed:\n" + "\n".join(failed))
+    return checked
 
 
 def _request(file, partial, offset):
@@ -185,14 +186,15 @@ def _transfer(file, partial, retries):
 
 def _ensure(path, file, meta, retries, repair):
     if path.exists():
+        if not repair and _unchanged(path, file, meta.receipt):
+            return
         try:
-            hashes = _verify(path, file, meta.receipt)
+            hashes = _check(path, file)
         except IntegrityError as exc:
             if not repair:
                 raise IntegrityError(f"{exc}. Use repair=True to replace it.") from exc
         else:
-            if not meta.receipt.exists():
-                _save(meta, hashes)
+            _save(meta, path, hashes)
             return
 
     partial = meta.partial
@@ -210,18 +212,23 @@ def _ensure(path, file, meta, retries, repair):
                 raise
             resumed = False  # Retry a corrupt prefix once from scratch.
     partial.replace(path)
-    _save(meta, hashes)
+    _save(meta, path, hashes)
 
 
-def _save(meta, hashes):
-    meta.temp.write_text(json.dumps(hashes, sort_keys=True) + "\n")
+def _save(meta, path, hashes):
+    receipt = {**hashes, "mtime_ns": path.stat().st_mtime_ns}
+    meta.temp.write_text(json.dumps(receipt, sort_keys=True) + "\n")
     meta.temp.replace(meta.receipt)
 
 
 def download(
     files: Iterable[S3File], *, cache=None, max_bytes=None, retries=3, repair=False
 ) -> list[Path]:
-    """Return unique paths in request order. The size cap includes cache hits."""
+    """Return unique paths in request order. The size cap includes cache hits.
+
+    Cache hits whose size and mtime are unchanged since their last full check are
+    reused without hashing unless repair=True; verify() re-hashes everything.
+    """
     paths = _paths(files, cache)
     if retries < 0:
         raise ValueError("Retries must be nonnegative")

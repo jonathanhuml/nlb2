@@ -7,7 +7,7 @@ import pytest
 import yaml
 
 from nlb2.cli import main
-from nlb2.data import catalog
+from nlb2.data import IntegrityError, catalog
 from nlb2.data._catalog import Catalog
 from nlb2.data.recipe import DEFAULT, plan
 
@@ -74,6 +74,18 @@ def test_cli(tmp_path, monkeypatch, capsys):
     path = write(tmp_path, "datasets: {ibl_bwb: 1}")
     assert run("-c", str(path), "--cache", str(tmp_path), "--repair") == 0
     get.assert_called_once_with(plan(path)[0], cache=tmp_path, repair=True)
+
+
+def test_verify_command(tmp_path, monkeypatch, capsys):
+    path = write(tmp_path, "datasets: {ibl_bwb: 1}")
+    check = Mock(return_value={tmp_path / "a": {"bytes": 2_000_000_000, "etag": "x"}})
+    monkeypatch.setattr("nlb2.cli.verify", check)
+    assert main(["data", "verify", "-c", str(path), "--cache", str(tmp_path)]) == 0
+    assert "Verified 1 files (2.00 GB)" in capsys.readouterr().out
+    check.assert_called_once_with(plan(path)[0], cache=tmp_path)
+    check.side_effect = IntegrityError("1 of 1 files failed")
+    assert main(["data", "verify", "-c", str(path)]) == 2
+    assert "1 of 1 files failed" in capsys.readouterr().err
 
 
 def test_explicit_sessions_keep_request_order(tmp_path):

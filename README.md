@@ -122,7 +122,7 @@ nlb2 data download --dry-run
 nlb2 data download
 ```
 
-Set `NLB2_DATA_CACHE` to override `~/.cache/nlb2`. Rerun to resume or add `--repair` to replace corrupted files. See [recording selection](configs/download/README.md).
+Set `NLB2_DATA_CACHE` to override `~/.cache/nlb2`. Rerun to resume. Run `nlb2 data verify` to re-hash cached files, and add `--repair` to a download to replace corrupted ones. See [recording selection](configs/download/README.md).
 
 ## Learn more
 
